@@ -86,10 +86,21 @@
 
   <!-- The direct line screen is the hero on every width: in front of the artist profile on wide screens, right under the headline on phones. -->
   <link rel="preload" as="image" href="assets/shot-line-3.webp" />
-  <link rel="stylesheet" href="styles.css?v=202611272209" />
+  <link rel="stylesheet" href="styles.css?v=202612251947" />
 </head>
 <body data-role="fan">
   <a class="skip-link" href="#top">Skip to content</a>
+
+  <!-- Asked once, before anything of Meta's loads (script.js, section 3). First
+       in the page, so a keyboard or a screen reader meets it first. -->
+  <section class="ask" data-cookies aria-labelledby="ask-title" tabindex="-1" hidden>
+    <h2 class="ask__title" id="ask-title">We use cookies</h2>
+    <p class="ask__words">They tell us how people find Zuzu and which ads work. <a href="/privacy/#cookies">See which cookies, and who sets them</a>. You can change your answer any time.</p>
+    <div class="ask__answers">
+      <button type="button" class="btn-secondary ask__answer" data-answer="no">Decline</button>
+      <button type="button" class="btn ask__answer" data-answer="yes">Accept</button>
+    </div>
+  </section>
 
   <!-- Page atmosphere: the Zuzu gradient at a quarter over Paper, with grain.
        Fixed, so it composites once and never repaints on scroll. -->
@@ -500,6 +511,7 @@
         <a href="/company/"><span>Company</span></a>
         <a href="mailto:admin@zuzu.music"><span>Contact</span></a>
         <a href="/privacy/"><span>Privacy</span></a>
+        <a href="#cookies"><span>Cookies</span></a>
       </nav>
       <p class="footer__legal">
         © <span data-year>2026</span> Zuzu Technologies Inc. All rights reserved.
@@ -507,6 +519,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=202611272209"></script>
+  <script src="script.js?v=202612251947"></script>
 </body>
 </html>

@@ -97,7 +97,7 @@ img { max-width: 100%; }
 .wrap { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
 main { overflow-x: clip; }
 .section { padding-block: clamp(56px, 8vw, 112px); }
-#how, #waitlist, #story { scroll-margin-top: calc(var(--topbar-h) + 8px); }
+#how, #waitlist, #story, #cookies { scroll-margin-top: calc(var(--topbar-h) + 8px); }
 
 /* Skip link — visually hidden until focused. */
 .skip-link {
@@ -998,4 +998,30 @@ body[data-role="fan"]    .r-artist { display: none !important; }
 }
 @media (max-width: 720px) {
   .role__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+}
+
+
+/* ---------- The cookie question ---------- */
+.ask {
+  position: fixed; z-index: 60;
+  right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(392px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  padding: 20px;
+  background: color-mix(in srgb, var(--card) 100%, var(--surface));
+  color: var(--fg);
+  border: 1px solid var(--hairline); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.ask:focus { outline: none; }                     /* focused by script, to be read out: not a control */
+:root[data-theme="dark"] .ask { background: #2A2622; }
+.ask__title { margin: 0; font-family: var(--mono); font-weight: 500; font-size: 1.0625rem; letter-spacing: -.03em; }
+.ask__words { margin: 8px 0 0; font-size: .875rem; line-height: 1.5; color: var(--fg-70); }
+.ask__words a { color: inherit; text-underline-offset: 2px; }
+.ask__answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+/* Accept is the Primary, Decline the Secondary, and the two are the same size:
+   saying no is as easy as saying yes. */
+.ask__answer { min-height: 44px; padding: 10px 12px; font-size: .9375rem; line-height: 1.2; }
+/* Typing an email on a phone: the keyboard needs the room. */
+@media (max-width: 720px) {
+  body:has(.waitlist-form input:focus) .ask { display: none; }
 }

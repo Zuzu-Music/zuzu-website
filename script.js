@@ -20,6 +20,8 @@ const isConfigured = Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 //    the visitor has clicked around still carries the ad that brought them.
 //    Everything here is wrapped: attribution must never be the reason a signup
 //    fails, so every read and write degrades to "direct" rather than throwing.
+//    It is kept in the browser only after a yes to cookies (section 3); until
+//    then it lives on this page.
 // ---------------------------------------------------------------------------
 const ATTRIBUTION_KEY = "zuzu_attr";
 
@@ -54,12 +56,15 @@ function readAttribution() {
     /* leave the blanks */
   }
 
+  return attr;
+}
+
+function keepAttribution() {
   try {
-    sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(attr));
+    sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(ATTR));
   } catch (err) {
     /* not fatal — we just re-derive on the next page */
   }
-  return attr;
 }
 
 const ATTR = readAttribution();
@@ -72,15 +77,108 @@ function sourceString() {
 }
 
 // ---------------------------------------------------------------------------
-// 3. META PIXEL  (optional — leave PIXEL_ID empty and nothing is loaded at all)
-//    PageView on landing, Lead only after an insert we know succeeded. The
-//    email never leaves this page: Meta gets the event, not the person.
+// 3. COOKIES, AND THE META PIXEL
+//    Nothing that isn't needed runs before a yes: no script of Meta's, no
+//    cookie, and nothing kept in the browser but the answer. Decline is as easy
+//    as Accept, the footer's Cookies link asks again, and an answer is good for
+//    six months. What we use and who sets it is listed at /privacy/#cookies,
+//    and anything new goes there before it goes here.
 // ---------------------------------------------------------------------------
+const COOKIE_ANSWER_KEY = "zuzu_cookies";
+const COOKIE_ANSWER_DAYS = 182;
+
+function cookieAnswer() {
+  try {
+    const kept = JSON.parse(localStorage.getItem(COOKIE_ANSWER_KEY));
+    const days = (Date.now() - Date.parse(kept.at)) / 86400000;
+    if ((kept.answer === "yes" || kept.answer === "no") && days >= 0 && days < COOKIE_ANSWER_DAYS) return kept.answer;
+  } catch (err) {
+    /* never asked, or storage is blocked: ask */
+  }
+  return null;
+}
+
+function answerCookies(answer) {
+  try {
+    localStorage.setItem(COOKIE_ANSWER_KEY, JSON.stringify({ answer, at: new Date().toISOString() }));
+  } catch (err) {
+    /* blocked storage: the answer holds for this page */
+  }
+  if (answer === "yes") {
+    keepAttribution();
+    loadPixel();
+  } else {
+    if (window.fbq) window.fbq("consent", "revoke");
+    forgetCookies();
+  }
+}
+
+// What the Pixel leaves behind: two cookies on the whole domain (the other
+// spellings are for a test address) and four notes in local storage.
+function forgetCookies() {
+  const host = window.location.hostname;
+  ["_fbp", "_fbc"].forEach((name) => {
+    ["", host, "." + host, "." + host.split(".").slice(-2).join(".")].forEach((domain) => {
+      document.cookie = name + "=; path=/; max-age=0" + (domain ? "; domain=" + domain : "");
+    });
+  });
+  try {
+    ["multiFbc", "fbcEbpOrigin", "lastExternalReferrer", "lastExternalReferrerTime"].forEach((key) => localStorage.removeItem(key));
+    sessionStorage.removeItem(ATTRIBUTION_KEY);
+  } catch (err) {
+    /* blocked storage holds nothing */
+  }
+}
+
+function setupCookies() {
+  const box = document.querySelector("[data-cookies]");
+  if (!box) return;
+  let opener = null;
+
+  box.querySelectorAll("[data-answer]").forEach((button) => {
+    button.addEventListener("click", () => {
+      answerCookies(button.dataset.answer);
+      box.hidden = true;
+      if (opener) opener.focus({ preventScroll: true });
+      opener = null;
+    });
+  });
+  document.querySelectorAll('a[href="#cookies"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      opener = link;
+      box.hidden = false;
+      box.focus({ preventScroll: true });
+    });
+  });
+
+  const answer = cookieAnswer();
+  if (answer === "yes") {
+    keepAttribution();
+    loadPixel();
+  } else {
+    forgetCookies();                     // and what was set before we asked
+  }
+  // From another page's Cookies link, or never asked.
+  if (window.location.hash === "#cookies") {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    box.hidden = false;
+    box.focus({ preventScroll: true });
+  } else if (!answer) {
+    box.hidden = false;
+  }
+}
+
+//    The Pixel: PageView on a yes, Lead only after an insert we know succeeded.
+//    The email never leaves this page: Meta gets the event, not the person. For
+//    that to stay true, "Automatic advanced matching" stays off in Meta's Events
+//    Manager: it reads emails out of forms.
+//    Leave PIXEL_ID empty and nothing is loaded at all.
 const PIXEL_ID = "2535552426932453";
 
 function loadPixel() {
   if (!PIXEL_ID) return;                 // no id, no script, no third-party request
-  if (window.fbq) return;
+  if (window.fbq) { window.fbq("consent", "grant"); return; }   // a no, and a yes again
   /* eslint-disable */
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
@@ -664,6 +762,6 @@ if (ATTR.source === "meta") applyRole("fan");
 applyRole(getRole());
 setupArtistRequest();
 setupShare();
-loadPixel();
+setupCookies();
 const yearEl = document.querySelector("[data-year]");
 if (yearEl) yearEl.textContent = new Date().getFullYear();

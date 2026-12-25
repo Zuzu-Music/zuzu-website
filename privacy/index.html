@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy · Zuzu</title>
-  <meta name="description" content="How zuzu.music handles waitlist emails and the Meta Pixel, and how to be removed." />
+  <meta name="description" content="How zuzu.music handles waitlist emails and cookies, and how to be removed." />
   <link rel="canonical" href="https://zuzu.music/privacy/" />
   <meta property="og:image" content="https://zuzu.music/assets/zuzu-share.jpg" />
   <meta property="og:image:alt" content="Zuzu — the relationship infrastructure for artists and their fans" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=202611272209" />
+  <link rel="stylesheet" href="/styles.css?v=202612251947" />
 </head>
 <body data-role="fan">
   <div class="atmosphere" aria-hidden="true"><div class="grain"></div></div>
@@ -36,9 +36,9 @@
   <main class="legal">
     <div class="wrap">
       <h1>Privacy on zuzu.music</h1>
-      <p class="legal__date">Last updated October 14, 2026</p>
+      <p class="legal__date">Last updated December 24, 2026</p>
 
-      <p>This page covers this website: the waitlist and the Meta Pixel. The Zuzu app has its own policy at <a href="https://studio.zuzu.music/privacy">studio.zuzu.music/privacy</a>.</p>
+      <p>This page covers this website: the waitlist and cookies. The Zuzu app has its own policy at <a href="https://studio.zuzu.music/privacy">studio.zuzu.music/privacy</a>.</p>
 
       <h2>When you join the waitlist</h2>
       <p>We keep:</p>
@@ -50,10 +50,17 @@
       </ul>
       <p>We use it to tell you when Zuzu opens and to give you first access, and to see which ads and links bring people to us. We don’t sell it, and we don’t share it with anyone but the service that stores it for us (Supabase).</p>
 
-      <h2>The Meta Pixel</h2>
-      <p>We use Meta’s Pixel to measure our ads on Facebook and Instagram. It tells Meta when this page is visited and when someone joins the waitlist. <strong>We never send Meta your email or any other personal details.</strong></p>
-      <p>The Pixel runs in your browser, so Meta can see things your browser shares with any website, such as your IP address and device, and it stores a cookie (<code>_fbp</code>) to recognise repeat visits. What Meta does with that is covered by <a href="https://www.facebook.com/privacy/policy/">Meta’s privacy policy</a>. You can limit it in your browser’s privacy settings or in your Facebook and Instagram ad settings.</p>
-      <p>Apart from that cookie, this site keeps one thing in your browser: which ad or link you arrived from, until you close the tab, so your sign-up can be counted against it.</p>
+      <h2 id="cookies">Cookies</h2>
+      <p>We ask before we use any. If you say no, or don’t answer, nothing from Meta loads, and this site keeps nothing in your browser but your answer.</p>
+      <p>If you say yes, Meta’s Pixel runs on our home page, to measure our ads on Facebook and Instagram. It tells Meta when the page is visited, which buttons are pressed on it, and when someone joins the waitlist. <strong>We never send Meta your email.</strong> Because the Pixel runs in your browser, Meta also sees what your browser shares with any website, such as your IP address and device. It may use cookies it has already set on Facebook or Instagram too. What Meta does with all of that is covered by <a href="https://www.facebook.com/privacy/policy/">Meta’s privacy policy</a>.</p>
+      <p>These are kept in your browser after a yes:</p>
+      <ul>
+        <li><code>_fbp</code>, set by Meta for 90 days: it recognizes your browser when it comes back.</li>
+        <li><code>_fbc</code>, set by Meta for 90 days: which ad you came from, if it was one on Facebook or Instagram.</li>
+        <li><code>multiFbc</code>, <code>fbcEbpOrigin</code>, <code>lastExternalReferrer</code> and <code>lastExternalReferrerTime</code>, set by Meta until you say no or clear your browser: the ads you came from, and whether you last arrived from Facebook, Instagram or somewhere else.</li>
+        <li><code>zuzu_attr</code>, ours, until you close the tab: which ad or link you arrived from, so your sign-up can be counted against it.</li>
+      </ul>
+      <p>You can <a href="/#cookies">change your answer</a> any time, also from Cookies at the bottom of any page. If it becomes a no, we delete these. We ask again after six months.</p>
 
       <h2>Being removed</h2>
       <p>Email <a href="mailto:admin@zuzu.music">admin@zuzu.music</a> from the address you signed up with and ask to be removed. We’ll delete what we hold about you and confirm when it’s done. You can also ask us what we hold. We keep your details until you ask us to remove them.</p>
@@ -80,6 +87,7 @@
         <a href="/company/"><span>Company</span></a>
         <a href="mailto:admin@zuzu.music"><span>Contact</span></a>
         <a href="/privacy/" aria-current="page"><span>Privacy</span></a>
+        <a href="/#cookies"><span>Cookies</span></a>
       </nav>
       <p class="footer__legal">© 2026 Zuzu Technologies Inc. All rights reserved.</p>
     </div>
